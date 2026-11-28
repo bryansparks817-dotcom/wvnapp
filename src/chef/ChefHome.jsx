@@ -212,7 +212,7 @@ export default function ChefHome({ today, recipesById, onOpenRecipes, onOpenPrin
   const [covers, setCovers] = useState(() => loadCovers());
   const [flags, setFlags] = useState(() => loadEightySix());
   const [alerts, setAlerts] = useState(() => loadChefAlerts());
-  const [service, setService] = useState(() => currentServiceShift());
+  const service = currentServiceShift();
   const [panReqs, setPanReqs] = useState(() => openRequests());
   const recipes = useMemo(() => [...recipesById.values()].sort((a, b) => a.name.localeCompare(b.name)), [recipesById]);
 
@@ -296,13 +296,6 @@ export default function ChefHome({ today, recipesById, onOpenRecipes, onOpenPrin
       {show.numbers && <Numbers today={today} />}
       {show.covers && (
       <section className="chef__covers" aria-label="Reservations">
-        <div className="chef__servicetoggle" role="group" aria-label="Shift">
-          {["lunch", "dinner"].map((s) => (
-            <button key={s} type="button" className={service === s ? "is-on" : ""} aria-pressed={service === s} onClick={() => setService(s)}>
-              {s.toUpperCase()}
-            </button>
-          ))}
-        </div>
         <div className="chef__coverrow">
           <label className="chef__coverfield">
             <span className="pass__countlabel">COVERS</span>

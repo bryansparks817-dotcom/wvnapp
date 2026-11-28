@@ -45,12 +45,12 @@ Prep shows as one simple numbered step list, built by `buildPrepSteps` in `src/l
 Built on one phone (localStorage) in the line view; walk-in is sample data until the chef screens and Supabase exist. Code: `src/lib/inventory.js`.
 
 **Setup**
-- Each restaurant sets its service schedule during setup (for example, Wed–Sat dinner only, or Mon–Sun lunch and dinner). A count carries over to the **next scheduled shift**.
+- Each restaurant sets its service schedule during setup (dinner only, for example Wed–Sat dinner). A count carries over to the **next scheduled shift**.
 - Every item has a **line pan** (1/9, 1/6, 1/3…) with a **line par**, a **lowboy container** (quart or pint, with exceptions to come) with a **lowboy par**, and its weight in grams for a full pan, a quart and a pint. For example, relish: 1 qt = 950 g, full 1/9 pan = 1,000 g. The app does all the conversions, so the cook never does the math.
 - Shelf life comes from the recipe sheet.
 
 **At close: every shift, not every day (Bryan, 2026-11-04)**
-- A close count is required at the end of **each shift** (lunch and dinner are separate shifts). Saving the close ends the shift and signs the cook out; the next shift, same day or not, starts by confirming that count. If a shift was never closed, the next cook confirms from where it left off and is told so.
+- A close count is required at the end of **each shift** (dinner is the only shift). Saving the close ends the shift and signs the cook out; the next shift, same day or not, starts by confirming that count. If a shift was never closed, the next cook confirms from where it left off and is told so.
 - The **line cook** counts the line pans and the lowboy containers, both in 25% steps.
 - The **chef** enters the walk-in count (chef screens).
 
