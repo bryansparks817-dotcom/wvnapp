@@ -205,7 +205,7 @@ function WeekCovers({ today, covers, setCovers }) {
   );
 }
 
-export default function ChefHome({ today, recipesById, onOpenRecipes, onOpenPrint, view = "home", by }) {
+export default function ChefHome({ today, recipesById, onOpenRecipes, onOpenPrint, onOpenDays, view = "home", by }) {
   const show = VIEWS[view];
   const [now, setNow] = useState(() => Date.now());
   const [settings, setSettings] = useState(() => loadChefSettings());
@@ -350,6 +350,9 @@ export default function ChefHome({ today, recipesById, onOpenRecipes, onOpenPrin
       {show.covers && <WeekCovers today={today} covers={covers} setCovers={setCovers} />}
       {show.lists && onOpenPrint && (
         <button type="button" className="pass__cta chef__printlink" onClick={onOpenPrint}>PRINT PREP LISTS FOR COOKS ›</button>
+      )}
+      {show.lists && onOpenDays && (
+        <button type="button" className="chef__setuplink" onClick={onOpenDays}>Pick a day: past lists &amp; plan ahead ›</button>
       )}
       {show.crew && (
       <section>

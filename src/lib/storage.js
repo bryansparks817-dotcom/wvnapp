@@ -35,6 +35,11 @@ const STATION_FIXES_KEY = "thePass.stationFixes.v1";
 const KITCHEN_MODE_KEY = "thePass.kitchenMode.v1";
 const EVENTS_KEY = "thePass.events.v1";
 const FREEZER_KEY = "thePass.freezer.v1";
+// One key per station per day: "thePass.day.v1.2026-11-30.prep". Kept so the
+// chef can pick a past day and see that day's list (lib/prepDays.js).
+const DAY_KEY = "thePass.day.v1";
+// The chef's prep list for a day ahead: "thePass.prepPlan.v1.2026-12-02".
+const PREP_PLAN_KEY = "thePass.prepPlan.v1";
 
 // Kept on this phone only, never shared: who is signed in here, which
 // station this phone is on, its running timers.
@@ -121,7 +126,7 @@ export function clearAllLocalData() {
   try {
     for (const key of ALL_KEYS) localStorage.removeItem(key);
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(`${INVENTORY_KEY}.`) || key.startsWith(`${SHIFT_KEY}.`) || key === STATION_KEY) localStorage.removeItem(key);
+      if (key.startsWith(`${INVENTORY_KEY}.`) || key.startsWith(`${SHIFT_KEY}.`) || key.startsWith(`${DAY_KEY}.`) || key.startsWith(`${PREP_PLAN_KEY}.`) || key === STATION_KEY) localStorage.removeItem(key);
     }
   } catch {
     // storage unavailable — nothing to clear
@@ -211,6 +216,59 @@ export function loadShift(stationId) {
 
 export function saveShift(shift, stationId) {
   save(stationKey(SHIFT_KEY, stationId), shift);
+  // Every station's shift is also kept under its date, so it's still there
+  // after the next shift replaces it.
+  if (shift?.date) save(dayKeyFor(shift.date, stationId), dayCopy(shift));
+}
+
+// The day copy drops the inventory snapshots kept for undo (shift.done
+// values): only whether each row got done matters later.
+function dayCopy(shift) {
+  return { ...shift, done: Object.fromEntries(Object.keys(shift.done ?? {}).map((k) => [k, true])) };
+}
+const dayKeyFor = (date, stationId) => `${DAY_KEY}.${date}.${stationId || "garde-manger"}`;
+export const isDayKey = (key) => key.startsWith(`${DAY_KEY}.`) || key.startsWith(`${PREP_PLAN_KEY}.`);
+
+// Every station's shift on a day: { stationId: shift }.
+export function loadDay(date) {
+  const out = {};
+  try {
+    const prefix = `${DAY_KEY}.${date}.`;
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(prefix)) continue;
+      const shift = load(key, null);
+      if (shift) out[key.slice(prefix.length)] = shift;
+    }
+  } catch {
+    // storage unavailable
+  }
+  return out;
+}
+
+// Dates that have a saved day or a chef's plan: { "2026-11-30": { day, plan } }.
+export function loadDayIndex() {
+  const out = {};
+  try {
+    for (const key of Object.keys(localStorage)) {
+      const day = key.startsWith(`${DAY_KEY}.`) ? key.slice(DAY_KEY.length + 1, DAY_KEY.length + 11) : null;
+      const plan = key.startsWith(`${PREP_PLAN_KEY}.`) ? key.slice(PREP_PLAN_KEY.length + 1) : null;
+      if (day) out[day] = { ...out[day], day: true };
+      if (plan && (load(key, null)?.items ?? []).length) out[plan] = { ...out[plan], plan: true };
+    }
+  } catch {
+    // storage unavailable
+  }
+  return out;
+}
+
+// The chef's plan for a day: { items: [{ id, recipeId, name, grams }], by, at }.
+export function loadPrepPlan(date) {
+  const plan = load(`${PREP_PLAN_KEY}.${date}`, null);
+  return { items: [], ...(plan ?? {}) };
+}
+
+export function savePrepPlan(date, plan) {
+  save(`${PREP_PLAN_KEY}.${date}`, plan);
 }
 
 // The station this phone last had open.

@@ -632,3 +632,40 @@ body:has(.pass) { background: #1b1e1c; }
 .pass--chef .chef__weeknum { font-family: "DM Mono", monospace; font-size: 20px; padding: 6px 8px; text-align: center; }
 .chef__weekgrid .is-today .pass__countlabel { color: var(--amber); }
 .chef__over { color: var(--amber); }
+
+/* Chef › Crew › Pick a day */
+.days { display: flex; flex-direction: column; gap: 18px; }
+.days__picker { display: flex; flex-direction: column; gap: 10px; }
+.days__title { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.days__title strong { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 22px; color: var(--ticket); }
+.days__strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.days__chip { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; padding: 6px 0; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--steel) !important; font-family: "DM Mono", monospace !important; font-size: 10px !important; letter-spacing: 0.04em; }
+.days__chip strong { font-family: "Oswald", sans-serif; font-size: 18px; color: var(--ticket); }
+.days__chip.is-today { border-color: var(--edge); }
+.days__chip.is-today span { color: var(--amber); }
+.days__chip.is-on { border-color: var(--amber); }
+.days__chip:disabled { opacity: 0.35; }
+.days__chip i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.days__chip i.is-day { background: var(--vine); }
+.days__chip i.is-plan { background: #8ec5e8; }
+.days__jump { display: flex; gap: 8px; align-items: center; }
+.days__jump .pass__input { flex: 1; min-width: 0; }
+.days__station { display: flex; flex-direction: column; gap: 8px; }
+.days__verdict { font-family: "DM Mono", monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--steel); text-align: right; }
+.days__verdict.is-good { color: var(--vine); }
+.days__verdict.is-late, .days__late { color: #d2553f !important; }
+.days__items summary { cursor: pointer; padding: 6px 0; }
+.days__list li { grid-template-columns: 1fr auto; }
+.days__list li.is-off { color: var(--steel); text-decoration: line-through; }
+.days__list li.is-done .pass__rowname { color: var(--vine); }
+.days__plan { display: flex; flex-direction: column; gap: 10px; }
+.days__planrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--card); }
+.days__grams { display: flex; align-items: center; gap: 4px; }
+.days__grams .pass__input { width: 84px; text-align: right; }
+.days__grams button { min-width: 40px; min-height: 40px; border-radius: 8px; border: 1.5px solid var(--edge); background: transparent; color: var(--ticket) !important; font-size: 16px !important; }
+.days__bumped { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.days__arrow { min-width: 48px; min-height: 48px; border-radius: 8px; border: 1.5px solid var(--edge); background: var(--card); color: var(--ticket) !important; font-size: 24px !important; line-height: 1; }
+.days__arrow:disabled { opacity: 0.35; }
+.days__clock { font-size: 24px; white-space: nowrap; }
+.days__planrow .pass__rowtext { flex: 1 1 100%; }
+.days__planrow .days__grams { margin-left: auto; }

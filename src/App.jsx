@@ -14,6 +14,7 @@ import Staff from "./chef/Staff";
 import StationsSetup from "./chef/StationsSetup";
 import RecipeLookup from "./chef/RecipeLookup";
 import PrintLists from "./chef/PrintLists";
+import PrepDays from "./chef/PrepDays";
 import Events from "./chef/Events";
 import TimerBar from "./linecook/TimerBar";
 import { PassHeader, TabBar } from "./linecook/Chrome";
@@ -213,12 +214,12 @@ export default function App() {
 
   // Where back goes from each chef screen. Tab screens go back to Home, and
   // Home goes back to the line view.
-  const SCREEN_NAME = { setup: "Setup", manage: "Recipes", crew: "Crew", home: privateChef ? "Recipes" : "Home", events: "Events" };
+  const SCREEN_NAME = { setup: "Setup", manage: "Recipes", crew: "Crew", days: "Pick a day", home: privateChef ? "Recipes" : "Home", events: "Events" };
   const parentOf = (id) => {
     if (privateChef) return id === "events" ? null : id === "form" ? "manage" : ["manage", "prices", "staff"].includes(id) ? "setup" : "events";
     if (id === "form") return "manage";
     if (["manage", "prices", "staff", "stations", "plan"].includes(id)) return "setup";
-    if (id === "print") return "crew";
+    if (id === "print" || id === "days") return "crew";
     return id === "home" ? null : "home";
   };
   useEffect(() => { installBackTrap(); }, []);
@@ -282,7 +283,7 @@ export default function App() {
     // tabs: it's done once, then only for new menu items. It hangs off Home.
     screen: privateChef
       ? (["setup", "form", "manage", "prices", "staff"].includes(screen) ? "setup" : screen)
-      : ["setup", "form", "manage", "plan", "prices", "staff", "stations"].includes(screen) ? "home" : screen === "print" ? "crew" : screen,
+      : ["setup", "form", "manage", "plan", "prices", "staff", "stations"].includes(screen) ? "home" : ["print", "days"].includes(screen) ? "crew" : screen,
     tabs: privateChef ? PRIVATE_CHEF_TABS : CHEF_TABS,
     setScreen: (id) => (id === "line" ? setMode("line") : setScreen(id)),
     initials: chefOn.initials,
@@ -344,7 +345,18 @@ export default function App() {
           lede={screen === "crew" ? "Where every cook is on their list, step by step." : "86s, short ingredients and what got tossed."}
           {...shell}
         >
-          <ChefHome key={screen} view={screen} today={today} recipesById={recipesById} onOpenRecipes={() => setScreen("manage")} onOpenPrint={() => setScreen("print")} by={chefOn.initials} />
+          <ChefHome key={screen} view={screen} today={today} recipesById={recipesById} onOpenRecipes={() => setScreen("manage")} onOpenPrint={() => setScreen("print")} onOpenDays={() => setScreen("days")} by={chefOn.initials} />
+        </ChefShell>
+      </>
+    );
+  }
+
+  if (screen === "days") {
+    return (
+      <>
+        {timerBar}
+        <ChefShell title="Pick a day" lede="Look back at any day’s prep lists and how it went, or build Prep’s list for a day ahead." {...shell}>
+          <PrepDays today={today} recipesById={recipesById} ingredients={ingredients} by={chefOn.initials} />
         </ChefShell>
       </>
     );
