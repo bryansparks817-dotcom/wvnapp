@@ -5,8 +5,9 @@ import { getStations, stationsFor } from "../data/stations";
 import {
   loadEightySix, saveEightySix, loadInventory, saveInventory, loadShift, saveShift,
   loadCook, saveCook, loadWaste, saveWaste, loadStaff, saveStaff, loadStation, saveStation, loadChefAlerts, saveChefAlerts, logFlag,
-  KEYS, shiftKeyFor, inventoryKeyFor, loadChefSettings,
+  KEYS, shiftKeyFor, inventoryKeyFor, loadChefSettings, loadPrepPlan,
 } from "../lib/storage";
+import { planIntoPrep } from "../lib/prepDays";
 import { onRemoteChange } from "../lib/sync";
 import { applyCollect, applyPrep, buildShift, emptyInventory, gramsIn, isLastDay } from "../lib/inventory";
 import { withPace, paceFor } from "../lib/pace";
@@ -164,7 +165,7 @@ export function WhoScreen({
 
 // Prep's opening page: no count. Its list is what the line stations' closes
 // came up short on, plus what they've asked for today.
-function PrepStart({ station, screen, setScreen, onOpenChef, initials, onChangeCook, needs, requests, lastNotes, items, onBuild, timeFor }) {
+function PrepStart({ station, screen, setScreen, onOpenChef, initials, onChangeCook, needs, requests, lastNotes, items, onBuild, timeFor, plan }) {
   const [picked, setPicked] = useState([]);
   const time = useMemo(() => timeFor(picked), [timeFor, picked]);
   const rows = needs?.list ?? [];
@@ -179,6 +180,25 @@ function PrepStart({ station, screen, setScreen, onOpenChef, initials, onChangeC
       <main className="pass__main">
         <PrepTime time={time} />
         {lastNotes?.text && <div className="pass__note"><span className="pass__countlabel">NOTES FROM LAST SHIFT</span><p>{lastNotes.text}</p></div>}
+        {plan.items.length > 0 && (
+          <section>
+            <div className="pass__sectionhead">
+              <h2>CHEF PLANNED FOR TODAY</h2>
+              <span className="pass__mono pass__amber">{plan.items.length}</span>
+            </div>
+            <ul className="pass__list">
+              {plan.items.map((p) => (
+                <li key={p.id} className="pass__row">
+                  <span className="pass__rowtext">
+                    <span className="pass__rowname">{p.name}</span>
+                    <span className="pass__rowsub">Planned{plan.by ? ` by ${plan.by}` : ""} · goes on your list</span>
+                  </span>
+                  <span className="pass__mono">{Math.round(p.grams).toLocaleString()} g</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section>
           <div className="pass__sectionhead">
             <h2>WHAT THE LINE NEEDS</h2>
@@ -470,17 +490,23 @@ function StationLine({ station: st, stationTabs, by, opening, onOpened, onChange
       asked[key] = q.grams;
       byItem[q.itemId] = (byItem[q.itemId] ?? 0) + extra;
     }
-    const prep = items
+    const fromLine = items
       .filter((i) => byItem[i.id] > 0)
       .map((i) => {
         const makeG = Math.ceil(byItem[i.id] / 50) * 50;
         return { id: i.id, recipeId: i.recipeId, name: i.name, makeG, toss: [], askedG: makeG };
       });
+    // The chef's plan for today (Chef › Crew › Pick a day) goes on too.
+    const prep = planIntoPrep(fromLine, loadPrepPlan(today), by);
     setShift(withAdded({ date: today, collect: [], prep, done: {}, meta: {}, confirmedBy: by, confirmedAt: Date.now(), asked, fromCloses: fresh.list }, extra));
     setReqVersion((v) => v + 1);
     setScreen("today");
     onOpened();
   }
+
+  // Prep: what the chef planned for today ahead of time.
+  const [todayPlan, setTodayPlan] = useState(() => loadPrepPlan(today));
+  useEffect(() => onRemoteChange((keys) => { if (keys.some((k) => k.startsWith("thePass.prepPlan.v1"))) setTodayPlan(loadPrepPlan(today)); }), [today]);
 
   // Prep: the optimized prep time (start to finish, hands-off overlapping)
   // and the hands-on part, for a list.
@@ -489,7 +515,7 @@ function StationLine({ station: st, stationTabs, by, opening, onOpened, onChange
     const byItem = { ...(needs?.byItem ?? {}) };
     for (const q of requests) if (!(needs?.list ?? []).some((r) => r.stationId === q.stationId && r.itemId === q.itemId)) byItem[q.itemId] = (byItem[q.itemId] ?? 0) + q.grams;
     const rows = items.filter((i) => byItem[i.id] > 0).map((i) => ({ id: i.id, recipeId: i.recipeId, name: i.name, makeG: Math.ceil(byItem[i.id] / 50) * 50, toss: [] }));
-    return timeOf(withAdded({ prep: rows }, picked).prep);
+    return timeOf(withAdded({ prep: planIntoPrep(rows, todayPlan) }, picked).prep);
   };
 
   // Prep: the cook adds recipes to the list by hand, one batch each.
@@ -770,7 +796,7 @@ function StationLine({ station: st, stationTabs, by, opening, onOpened, onChange
   // or, for a station that has never been closed, every item at zero so the
   // cook can count what's there and build the first list.
   if (isBackup && screen === "today" && !shiftIsToday) {
-    return <PrepStart {...shared} station={stationTabs} needs={needs} requests={requests} lastNotes={inventory?.notes} items={items} onBuild={buildFromCloses} timeFor={previewTime} />;
+    return <PrepStart {...shared} station={stationTabs} plan={todayPlan} needs={needs} requests={requests} lastNotes={inventory?.notes} items={items} onBuild={buildFromCloses} timeFor={previewTime} />;
   }
   if (isBackup && screen === "close") {
     return <PrepEnd {...shared} notes={inventory?.draftNotes ?? ""} onChangeNotes={changeNotes} onEnd={saveClose} />;
