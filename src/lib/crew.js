@@ -31,9 +31,9 @@ export function crewStatus(shift, plan, now, marginMin) {
   return { ...base, state, behindMin, finishAt };
 }
 
-// "lunch" before 3 PM, otherwise "dinner".
-export function currentServiceShift(d = new Date()) {
-  return d.getHours() < 15 ? "lunch" : "dinner";
+// The Pass runs dinner service only (no lunch shift).
+export function currentServiceShift() {
+  return "dinner";
 }
 
 // Today at "HH:MM", as ms.

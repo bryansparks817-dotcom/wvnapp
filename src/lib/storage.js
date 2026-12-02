@@ -293,11 +293,11 @@ export function saveChef(chef) {
 // Chef settings: how far behind a cook can run before going red, and when
 // service starts for each shift ("HH:MM").
 // prepDueAt: every prep recipe done. readyAt: every station set for service.
-export const DEFAULT_CHEF_SETTINGS = { marginMin: 15, serviceAt: { lunch: "11:30", dinner: "17:00" }, prepDueAt: "16:30", readyAt: "16:45", prepStartAt: "09:00" };
+export const DEFAULT_CHEF_SETTINGS = { marginMin: 15, serviceAt: { dinner: "17:00" }, prepDueAt: "16:30", readyAt: "16:45", prepStartAt: "09:00" };
 
 export function loadChefSettings() {
   const s = load(CHEF_SETTINGS_KEY, {});
-  return { ...DEFAULT_CHEF_SETTINGS, ...s, serviceAt: { ...DEFAULT_CHEF_SETTINGS.serviceAt, ...(s.serviceAt ?? {}) } };
+  return { ...DEFAULT_CHEF_SETTINGS, ...s, serviceAt: { dinner: s.serviceAt?.dinner ?? DEFAULT_CHEF_SETTINGS.serviceAt.dinner } };
 }
 
 export function saveChefSettings(settings) {

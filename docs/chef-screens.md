@@ -15,7 +15,7 @@ The chef side looks and works like the line cook side: same header, initials pil
 
 Home shows, top to bottom:
 0. **Last 7 days (Bryan, 2026-11-04):** rolling food %, labor % and prime % (food + labor) of sales, each with its change vs the week before (▲ red = cost went up). The chef types in each day's sales, food purchases and labor $ until the POS and payroll are connected (`thePass.dailyNumbers.v1`, `src/lib/numbers.js`). Food is purchases ÷ sales for now; a true food cost needs the walk-in count and ingredient pricing.
-1. **Covers** for Lunch or Dinner (picked by time of day, tap to switch), typed in by the chef until OpenTable is connected (`thePass.covers.v1`), plus the **service time** for that shift.
+1. **Covers** for dinner service (the app is dinner only), typed in by the chef until OpenTable is connected (`thePass.covers.v1`), plus the **service time** for that shift.
 2. **Crew:** each cook on an open shift, with green / yellow (IN MARGIN) / red (BEHIND), steps done, minutes behind, start time, and **projected finish against service** (flagged AFTER SERVICE when late). The chef sets the margin ("RED AFTER N MIN BEHIND", `thePass.chefSettings.v1`, default 15). A cook who signed in but hasn't confirmed a count shows as SIGNED IN. Stations with items but nobody on them show under **NO ONE ON**. Scheduled-but-not-in needs the staff schedule (later).
 3. **86 / Low** board (tap a chip to clear).
 4. **Low ingredients:** today's SHORT alerts with each item's scaled amount, newest first, with GOT IT to acknowledge. Walk-in stock levels join this once the walk-in count exists.
